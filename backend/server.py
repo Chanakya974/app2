@@ -645,37 +645,125 @@ async def get_company_problems(company_id: str, skip: int = 0, limit: int = 20):
     if existing_problems:
         return existing_problems
     
-    # Generate sample problems (in production, these would be pre-populated)
-    problem_templates = [
-        {"title": "Two Sum", "difficulty": "easy", "topic": "Arrays"},
-        {"title": "Add Two Numbers", "difficulty": "medium", "topic": "Linked List"},
-        {"title": "Longest Substring Without Repeating", "difficulty": "medium", "topic": "Strings"},
-        {"title": "Median of Two Sorted Arrays", "difficulty": "hard", "topic": "Arrays"},
-        {"title": "Reverse Integer", "difficulty": "easy", "topic": "Math"},
-        {"title": "String to Integer", "difficulty": "medium", "topic": "Strings"},
-        {"title": "Container With Most Water", "difficulty": "medium", "topic": "Two Pointers"},
-        {"title": "3Sum", "difficulty": "medium", "topic": "Arrays"},
-        {"title": "Merge K Sorted Lists", "difficulty": "hard", "topic": "Linked List"},
-        {"title": "Valid Parentheses", "difficulty": "easy", "topic": "Stack"},
-    ]
+    # Company-specific problem templates
+    company_problem_templates = {
+        "google": [
+            {"title": "Design LRU Cache", "difficulty": "medium", "topic": "Design", "desc": "Design and implement a Least Recently Used (LRU) cache."},
+            {"title": "Maximum Subarray Sum", "difficulty": "medium", "topic": "Dynamic Programming", "desc": "Find the contiguous subarray with the largest sum."},
+            {"title": "Serialize Binary Tree", "difficulty": "hard", "topic": "Trees", "desc": "Design an algorithm to serialize and deserialize a binary tree."},
+            {"title": "Word Ladder", "difficulty": "hard", "topic": "BFS", "desc": "Transform one word into another by changing one letter at a time."},
+            {"title": "Valid Sudoku", "difficulty": "medium", "topic": "Hash Table", "desc": "Determine if a 9x9 Sudoku board is valid."},
+            {"title": "Longest Palindromic Substring", "difficulty": "medium", "topic": "Strings", "desc": "Find the longest palindromic substring in a given string."},
+            {"title": "Regular Expression Matching", "difficulty": "hard", "topic": "Dynamic Programming", "desc": "Implement regular expression matching with '.' and '*'."},
+            {"title": "Merge Intervals", "difficulty": "medium", "topic": "Arrays", "desc": "Merge all overlapping intervals."},
+            {"title": "Binary Tree Maximum Path Sum", "difficulty": "hard", "topic": "Trees", "desc": "Find the maximum path sum in a binary tree."},
+            {"title": "Word Break", "difficulty": "medium", "topic": "Dynamic Programming", "desc": "Determine if a string can be segmented into dictionary words."},
+        ],
+        "amazon": [
+            {"title": "Two Sum", "difficulty": "easy", "topic": "Arrays", "desc": "Find two numbers that add up to a target value."},
+            {"title": "Rotate Array", "difficulty": "medium", "topic": "Arrays", "desc": "Rotate an array to the right by k steps."},
+            {"title": "Merge Two Sorted Lists", "difficulty": "easy", "topic": "Linked List", "desc": "Merge two sorted linked lists into one sorted list."},
+            {"title": "Number of Islands", "difficulty": "medium", "topic": "DFS/BFS", "desc": "Count the number of islands in a 2D grid."},
+            {"title": "LRU Cache Implementation", "difficulty": "medium", "topic": "Design", "desc": "Implement a cache with LRU eviction policy."},
+            {"title": "Top K Frequent Elements", "difficulty": "medium", "topic": "Heap", "desc": "Find the k most frequent elements in an array."},
+            {"title": "Product of Array Except Self", "difficulty": "medium", "topic": "Arrays", "desc": "Calculate product of all elements except self without division."},
+            {"title": "Copy List with Random Pointer", "difficulty": "medium", "topic": "Linked List", "desc": "Deep copy a linked list with random pointers."},
+            {"title": "Trapping Rain Water", "difficulty": "hard", "topic": "Two Pointers", "desc": "Calculate how much rain water can be trapped."},
+            {"title": "Longest Consecutive Sequence", "difficulty": "medium", "topic": "Hash Table", "desc": "Find the longest consecutive elements sequence."},
+        ],
+        "microsoft": [
+            {"title": "Reverse Linked List", "difficulty": "easy", "topic": "Linked List", "desc": "Reverse a singly linked list."},
+            {"title": "Binary Tree Level Order Traversal", "difficulty": "medium", "topic": "Trees", "desc": "Return the level order traversal of a binary tree."},
+            {"title": "Design HashMap", "difficulty": "easy", "topic": "Design", "desc": "Design a HashMap without using built-in libraries."},
+            {"title": "Find Peak Element", "difficulty": "medium", "topic": "Binary Search", "desc": "Find a peak element in an array."},
+            {"title": "Implement Trie", "difficulty": "medium", "topic": "Trie", "desc": "Implement a trie (prefix tree)."},
+            {"title": "Course Schedule", "difficulty": "medium", "topic": "Graph", "desc": "Determine if you can finish all courses given prerequisites."},
+            {"title": "Lowest Common Ancestor", "difficulty": "medium", "topic": "Trees", "desc": "Find the LCA of two nodes in a binary tree."},
+            {"title": "Kth Largest Element", "difficulty": "medium", "topic": "Heap", "desc": "Find the kth largest element in an array."},
+            {"title": "Design Search Autocomplete", "difficulty": "hard", "topic": "Design", "desc": "Design a search autocomplete system."},
+            {"title": "Clone Graph", "difficulty": "medium", "topic": "Graph", "desc": "Clone an undirected graph."},
+        ],
+        "meta": [
+            {"title": "Valid Parentheses", "difficulty": "easy", "topic": "Stack", "desc": "Determine if the parentheses are valid."},
+            {"title": "Add Binary", "difficulty": "easy", "topic": "Math", "desc": "Add two binary strings."},
+            {"title": "Binary Tree Right Side View", "difficulty": "medium", "topic": "Trees", "desc": "Return the right side view of a binary tree."},
+            {"title": "Group Anagrams", "difficulty": "medium", "topic": "Hash Table", "desc": "Group anagrams together from a list of strings."},
+            {"title": "Subarray Sum Equals K", "difficulty": "medium", "topic": "Arrays", "desc": "Find total number of subarrays whose sum equals k."},
+            {"title": "Remove Invalid Parentheses", "difficulty": "hard", "topic": "BFS", "desc": "Remove minimum invalid parentheses to make valid."},
+            {"title": "Sparse Matrix Multiplication", "difficulty": "medium", "topic": "Arrays", "desc": "Multiply two sparse matrices."},
+            {"title": "Expression Add Operators", "difficulty": "hard", "topic": "Backtracking", "desc": "Add operators to make expression equal to target."},
+            {"title": "Design Rate Limiter", "difficulty": "medium", "topic": "Design", "desc": "Design a rate limiter system."},
+            {"title": "Random Pick with Weight", "difficulty": "medium", "topic": "Binary Search", "desc": "Implement random pick with weight."},
+        ],
+        "apple": [
+            {"title": "Palindrome Linked List", "difficulty": "easy", "topic": "Linked List", "desc": "Check if a linked list is a palindrome."},
+            {"title": "Maximum Depth of Binary Tree", "difficulty": "easy", "topic": "Trees", "desc": "Find the maximum depth of a binary tree."},
+            {"title": "Decode String", "difficulty": "medium", "topic": "Stack", "desc": "Decode an encoded string."},
+            {"title": "Design Twitter", "difficulty": "medium", "topic": "Design", "desc": "Design a simplified version of Twitter."},
+            {"title": "Coin Change", "difficulty": "medium", "topic": "Dynamic Programming", "desc": "Find minimum coins needed to make amount."},
+            {"title": "Search in Rotated Array", "difficulty": "medium", "topic": "Binary Search", "desc": "Search in a rotated sorted array."},
+            {"title": "Flatten Nested List Iterator", "difficulty": "medium", "topic": "Design", "desc": "Design an iterator to flatten a nested list."},
+            {"title": "Number of Connected Components", "difficulty": "medium", "topic": "Graph", "desc": "Find number of connected components in graph."},
+            {"title": "Design File System", "difficulty": "medium", "topic": "Design", "desc": "Design an in-memory file system."},
+            {"title": "Minimum Window Substring", "difficulty": "hard", "topic": "Sliding Window", "desc": "Find minimum window substring containing all characters."},
+        ],
+        "netflix": [
+            {"title": "Most Common Word", "difficulty": "easy", "topic": "Strings", "desc": "Find the most common word in a paragraph."},
+            {"title": "Design Video Streaming System", "difficulty": "hard", "topic": "System Design", "desc": "Design a video streaming service."},
+            {"title": "Sliding Window Maximum", "difficulty": "hard", "topic": "Sliding Window", "desc": "Find maximum in each sliding window."},
+            {"title": "Design Content Delivery Network", "difficulty": "hard", "topic": "System Design", "desc": "Design a CDN for video delivery."},
+            {"title": "Top K Viewed Videos", "difficulty": "medium", "topic": "Heap", "desc": "Find top k most viewed videos."},
+            {"title": "Design Recommendation System", "difficulty": "hard", "topic": "System Design", "desc": "Design a video recommendation system."},
+            {"title": "Implement Video Buffer", "difficulty": "medium", "topic": "Design", "desc": "Design a video buffering system."},
+            {"title": "User Watch History", "difficulty": "medium", "topic": "Design", "desc": "Design watch history tracking system."},
+            {"title": "Content Search Engine", "difficulty": "medium", "topic": "Design", "desc": "Design a content search engine."},
+            {"title": "Video Quality Selector", "difficulty": "medium", "topic": "Algorithm", "desc": "Implement adaptive bitrate algorithm."},
+        ],
+        "tesla": [
+            {"title": "Robot Bounded In Circle", "difficulty": "medium", "topic": "Math", "desc": "Determine if robot returns to origin."},
+            {"title": "Design Parking System", "difficulty": "easy", "topic": "Design", "desc": "Design a parking system for different car types."},
+            {"title": "Meeting Rooms II", "difficulty": "medium", "topic": "Intervals", "desc": "Find minimum meeting rooms required."},
+            {"title": "Design Autopilot System", "difficulty": "hard", "topic": "System Design", "desc": "Design autonomous driving system."},
+            {"title": "Path with Maximum Probability", "difficulty": "medium", "topic": "Graph", "desc": "Find path with maximum success probability."},
+            {"title": "Battery Optimization", "difficulty": "medium", "topic": "Dynamic Programming", "desc": "Optimize battery consumption for route."},
+            {"title": "Sensor Data Processing", "difficulty": "medium", "topic": "Arrays", "desc": "Process and filter sensor data streams."},
+            {"title": "Route Planning Algorithm", "difficulty": "hard", "topic": "Graph", "desc": "Find optimal route considering multiple factors."},
+            {"title": "Collision Detection", "difficulty": "medium", "topic": "Geometry", "desc": "Detect potential collisions in real-time."},
+            {"title": "Design Charging Network", "difficulty": "hard", "topic": "System Design", "desc": "Design supercharger network placement."},
+        ],
+        "uber": [
+            {"title": "Design Uber Ride Matching", "difficulty": "hard", "topic": "System Design", "desc": "Design driver-rider matching system."},
+            {"title": "Shortest Path in Grid", "difficulty": "medium", "topic": "BFS", "desc": "Find shortest path avoiding obstacles."},
+            {"title": "Design Surge Pricing", "difficulty": "hard", "topic": "System Design", "desc": "Design dynamic pricing algorithm."},
+            {"title": "Estimate Arrival Time", "difficulty": "medium", "topic": "Algorithm", "desc": "Calculate estimated time of arrival."},
+            {"title": "Design Location Service", "difficulty": "medium", "topic": "System Design", "desc": "Design real-time location tracking."},
+            {"title": "Design Rating System", "difficulty": "medium", "topic": "Design", "desc": "Design driver and rider rating system."},
+            {"title": "Route Optimization", "difficulty": "hard", "topic": "Graph", "desc": "Optimize multi-stop routes for drivers."},
+            {"title": "Design Trip History", "difficulty": "medium", "topic": "Design", "desc": "Design trip history and analytics."},
+            {"title": "Geofencing Algorithm", "difficulty": "medium", "topic": "Geometry", "desc": "Implement geofencing for service areas."},
+            {"title": "Design Payment Gateway", "difficulty": "medium", "topic": "System Design", "desc": "Design payment processing system."},
+        ],
+    }
+    
+    templates = company_problem_templates.get(company_id, company_problem_templates["google"])
     
     problems = []
     for i in range(skip, min(skip + limit, 100)):
-        template = problem_templates[i % len(problem_templates)]
+        template = templates[i % len(templates)]
         problem = {
             "id": f"{company_id}_prob_{i+1}",
             "company_id": company_id,
-            "title": f"{template['title']} {i+1}",
-            "description": f"Solve the {template['title']} problem. This is problem #{i+1} asked in {company_id.title()} interviews.",
+            "title": template['title'],
+            "description": f"{template['desc']} This problem is frequently asked in {company_id.title()} interviews.",
             "difficulty": template['difficulty'],
             "topic": template['topic'],
             "examples": [
-                {"input": "nums = [2,7,11,15], target = 9", "output": "[0,1]"},
-                {"input": "nums = [3,2,4], target = 6", "output": "[1,2]"}
+                {"input": "Example input will vary based on problem", "output": "Expected output"},
+                {"input": "Test case 2", "output": "Result 2"}
             ],
             "constraints": [
-                "1 <= nums.length <= 10^4",
-                "-10^9 <= nums[i] <= 10^9"
+                "Constraints specific to this problem",
+                "Time and space complexity requirements"
             ]
         }
         problems.append(problem)
