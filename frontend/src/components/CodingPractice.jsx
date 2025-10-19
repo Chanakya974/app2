@@ -102,6 +102,7 @@ const CodingPractice = ({ user }) => {
       setSession(response.data);
       setSelectedProblem(problem);
       setResult(null);
+      setCode('# Write your solution here\n');
       toast.success('Coding session started!');
     } catch (error) {
       toast.error('Failed to start session');
@@ -122,6 +123,56 @@ const CodingPractice = ({ user }) => {
       toast.error('Submission failed');
     }
     setSubmitting(false);
+  };
+
+  const submitMCQAnswer = async () => {
+    if (!selectedMCQ || selectedAnswer === null) {
+      toast.error('Please select an answer');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const response = await axios.post(`${API}/coding/mcq/submit`, null, {
+        params: {
+          mcq_id: selectedMCQ.id,
+          selected_answer: selectedAnswer
+        }
+      });
+      setMcqResult(response.data);
+      if (response.data.correct) {
+        toast.success('Correct answer! 🎉');
+      } else {
+        toast.error('Incorrect answer. Try again!');
+      }
+    } catch (error) {
+      toast.error('Submission failed');
+    }
+    setSubmitting(false);
+  };
+
+  const selectMCQ = (mcq) => {
+    setSelectedMCQ(mcq);
+    setSelectedAnswer(null);
+    setMcqResult(null);
+  };
+
+  const handleCompanyChange = (company) => {
+    setSelectedCompany(company);
+    setSelectedProblem(null);
+    setSelectedMCQ(null);
+    setResult(null);
+    setMcqResult(null);
+    setProblemsPage(0);
+    setMcqsPage(0);
+  };
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setSelectedProblem(null);
+    setSelectedMCQ(null);
+    setResult(null);
+    setMcqResult(null);
   };
 
   const getDifficultyColor = (difficulty) => {
