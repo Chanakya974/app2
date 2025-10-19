@@ -782,49 +782,355 @@ async def get_company_mcqs(company_id: str, skip: int = 0, limit: int = 20):
     if existing_mcqs:
         return existing_mcqs
     
-    # Generate sample MCQs
-    mcq_templates = [
-        {
-            "question": "What is the time complexity of binary search?",
-            "options": ["O(n)", "O(log n)", "O(n log n)", "O(1)"],
-            "correct_answer": 1,
-            "explanation": "Binary search divides the search space in half each time, resulting in O(log n) complexity.",
-            "topic": "Algorithms",
-            "difficulty": "easy"
-        },
-        {
-            "question": "Which data structure uses LIFO principle?",
-            "options": ["Queue", "Stack", "Tree", "Graph"],
-            "correct_answer": 1,
-            "explanation": "Stack follows Last-In-First-Out (LIFO) principle.",
-            "topic": "Data Structures",
-            "difficulty": "easy"
-        },
-        {
-            "question": "What is the space complexity of recursive fibonacci?",
-            "options": ["O(1)", "O(n)", "O(log n)", "O(n^2)"],
-            "correct_answer": 1,
-            "explanation": "Recursive fibonacci uses O(n) space due to call stack depth.",
-            "topic": "Recursion",
-            "difficulty": "medium"
-        },
-        {
-            "question": "Which sorting algorithm is stable?",
-            "options": ["Quick Sort", "Heap Sort", "Merge Sort", "Selection Sort"],
-            "correct_answer": 2,
-            "explanation": "Merge Sort maintains the relative order of equal elements.",
-            "topic": "Sorting",
-            "difficulty": "medium"
-        },
-    ]
+    # Company-specific MCQ templates
+    company_mcq_templates = {
+        "google": [
+            {
+                "question": "What is the time complexity of QuickSort on average?",
+                "options": ["O(n)", "O(n log n)", "O(n²)", "O(log n)"],
+                "correct_answer": 1,
+                "explanation": "QuickSort has an average time complexity of O(n log n) with good pivot selection.",
+                "topic": "Algorithms",
+                "difficulty": "medium"
+            },
+            {
+                "question": "Which data structure is best for implementing LRU cache?",
+                "options": ["Array", "HashMap + Doubly Linked List", "Binary Tree", "Stack"],
+                "correct_answer": 1,
+                "explanation": "HashMap provides O(1) lookup and Doubly Linked List allows O(1) insertion/deletion.",
+                "topic": "Design",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What is the space complexity of DFS on a graph?",
+                "options": ["O(1)", "O(V)", "O(E)", "O(V+E)"],
+                "correct_answer": 1,
+                "explanation": "DFS uses O(V) space for the recursion stack in worst case.",
+                "topic": "Graph Algorithms",
+                "difficulty": "medium"
+            },
+            {
+                "question": "Which algorithm finds shortest path in weighted graph?",
+                "options": ["BFS", "DFS", "Dijkstra's", "Topological Sort"],
+                "correct_answer": 2,
+                "explanation": "Dijkstra's algorithm finds shortest path in weighted graphs with non-negative weights.",
+                "topic": "Graph Algorithms",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What is amortized time complexity of dynamic array insertion?",
+                "options": ["O(1)", "O(n)", "O(log n)", "O(n log n)"],
+                "correct_answer": 0,
+                "explanation": "Dynamic array insertion has O(1) amortized time complexity.",
+                "topic": "Data Structures",
+                "difficulty": "hard"
+            },
+        ],
+        "amazon": [
+            {
+                "question": "What is AWS S3 primarily used for?",
+                "options": ["Computing", "Object Storage", "Database", "Networking"],
+                "correct_answer": 1,
+                "explanation": "Amazon S3 is an object storage service for storing and retrieving data.",
+                "topic": "AWS Services",
+                "difficulty": "easy"
+            },
+            {
+                "question": "Which data structure is best for finding median in stream?",
+                "options": ["Array", "Two Heaps", "Binary Tree", "Hash Table"],
+                "correct_answer": 1,
+                "explanation": "Two heaps (max-heap and min-heap) efficiently maintain median in O(log n).",
+                "topic": "Data Structures",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What is the time complexity of HashMap get operation?",
+                "options": ["O(1) average", "O(n)", "O(log n)", "O(n²)"],
+                "correct_answer": 0,
+                "explanation": "HashMap provides O(1) average time complexity for get operations.",
+                "topic": "Data Structures",
+                "difficulty": "easy"
+            },
+            {
+                "question": "Which algorithm is used in Amazon's recommendation system?",
+                "options": ["Quick Sort", "Collaborative Filtering", "Binary Search", "DFS"],
+                "correct_answer": 1,
+                "explanation": "Collaborative filtering analyzes user behavior to make recommendations.",
+                "topic": "Machine Learning",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What does eventual consistency mean in distributed systems?",
+                "options": ["Immediate consistency", "Consistency over time", "No consistency", "Strong consistency"],
+                "correct_answer": 1,
+                "explanation": "Eventual consistency means all replicas will eventually converge to the same state.",
+                "topic": "System Design",
+                "difficulty": "medium"
+            },
+        ],
+        "microsoft": [
+            {
+                "question": "What is Azure primarily?",
+                "options": ["Operating System", "Cloud Platform", "Database", "IDE"],
+                "correct_answer": 1,
+                "explanation": "Azure is Microsoft's cloud computing platform and services.",
+                "topic": "Cloud Computing",
+                "difficulty": "easy"
+            },
+            {
+                "question": "Which traversal gives sorted output in BST?",
+                "options": ["Pre-order", "In-order", "Post-order", "Level-order"],
+                "correct_answer": 1,
+                "explanation": "In-order traversal of BST visits nodes in ascending sorted order.",
+                "topic": "Trees",
+                "difficulty": "easy"
+            },
+            {
+                "question": "What is the purpose of async/await in C#?",
+                "options": ["Synchronous execution", "Asynchronous programming", "Memory management", "Type checking"],
+                "correct_answer": 1,
+                "explanation": "Async/await simplifies asynchronous programming in C# and .NET.",
+                "topic": "Programming",
+                "difficulty": "medium"
+            },
+            {
+                "question": "Which design pattern is used in .NET dependency injection?",
+                "options": ["Singleton", "Factory", "Inversion of Control", "Observer"],
+                "correct_answer": 2,
+                "explanation": "Dependency injection implements the Inversion of Control principle.",
+                "topic": "Design Patterns",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What is the time complexity of Trie insertion?",
+                "options": ["O(1)", "O(m) where m is key length", "O(n)", "O(log n)"],
+                "correct_answer": 1,
+                "explanation": "Trie insertion takes O(m) time where m is the length of the key.",
+                "topic": "Data Structures",
+                "difficulty": "medium"
+            },
+        ],
+        "meta": [
+            {
+                "question": "What is React primarily used for?",
+                "options": ["Backend", "UI Development", "Database", "Testing"],
+                "correct_answer": 1,
+                "explanation": "React is a JavaScript library for building user interfaces.",
+                "topic": "Frontend",
+                "difficulty": "easy"
+            },
+            {
+                "question": "What does CAP theorem stand for?",
+                "options": ["Consistency, Availability, Performance", "Consistency, Availability, Partition tolerance", "Cache, API, Performance", "Concurrent, Async, Parallel"],
+                "correct_answer": 1,
+                "explanation": "CAP theorem: Consistency, Availability, and Partition tolerance.",
+                "topic": "System Design",
+                "difficulty": "medium"
+            },
+            {
+                "question": "Which algorithm is best for detecting cycles in directed graph?",
+                "options": ["BFS", "DFS with colors", "Dijkstra's", "Prim's"],
+                "correct_answer": 1,
+                "explanation": "DFS with three colors (white, gray, black) efficiently detects cycles.",
+                "topic": "Graph Algorithms",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What is the purpose of GraphQL?",
+                "options": ["Database", "Query Language for APIs", "Graph Algorithm", "Data Structure"],
+                "correct_answer": 1,
+                "explanation": "GraphQL is a query language for APIs developed by Meta.",
+                "topic": "API Design",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What is sharding in databases?",
+                "options": ["Vertical scaling", "Horizontal partitioning", "Replication", "Caching"],
+                "correct_answer": 1,
+                "explanation": "Sharding is horizontal partitioning of data across multiple machines.",
+                "topic": "Databases",
+                "difficulty": "hard"
+            },
+        ],
+        "apple": [
+            {
+                "question": "What language is primarily used for iOS development?",
+                "options": ["Java", "Swift", "Python", "C++"],
+                "correct_answer": 1,
+                "explanation": "Swift is Apple's primary language for iOS and macOS development.",
+                "topic": "iOS Development",
+                "difficulty": "easy"
+            },
+            {
+                "question": "What is the MVC design pattern?",
+                "options": ["Model-View-Controller", "Multi-Version-Concurrency", "Memory-View-Cache", "Method-Variable-Class"],
+                "correct_answer": 0,
+                "explanation": "MVC separates application into Model, View, and Controller components.",
+                "topic": "Design Patterns",
+                "difficulty": "easy"
+            },
+            {
+                "question": "What is ARC in iOS?",
+                "options": ["Array Reference Count", "Automatic Reference Counting", "Apple Runtime Compiler", "Async Runtime Context"],
+                "correct_answer": 1,
+                "explanation": "ARC automatically manages memory by tracking object references.",
+                "topic": "iOS Development",
+                "difficulty": "medium"
+            },
+            {
+                "question": "Which data structure is best for autocomplete?",
+                "options": ["Array", "Hash Table", "Trie", "Binary Tree"],
+                "correct_answer": 2,
+                "explanation": "Trie efficiently stores and retrieves strings for autocomplete features.",
+                "topic": "Data Structures",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What is the time complexity of AVL tree operations?",
+                "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+                "correct_answer": 1,
+                "explanation": "AVL tree maintains O(log n) for insertion, deletion, and search.",
+                "topic": "Data Structures",
+                "difficulty": "medium"
+            },
+        ],
+        "netflix": [
+            {
+                "question": "What is microservices architecture?",
+                "options": ["Monolithic design", "Small independent services", "Single large service", "Database architecture"],
+                "correct_answer": 1,
+                "explanation": "Microservices are small, independent services that work together.",
+                "topic": "System Design",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What is CDN used for?",
+                "options": ["Database", "Content Delivery", "Compilation", "Debugging"],
+                "correct_answer": 1,
+                "explanation": "CDN delivers content from servers closest to users for faster access.",
+                "topic": "System Design",
+                "difficulty": "easy"
+            },
+            {
+                "question": "What is the purpose of caching?",
+                "options": ["Slow down system", "Improve performance", "Increase storage", "Delete data"],
+                "correct_answer": 1,
+                "explanation": "Caching stores frequently accessed data in faster storage for better performance.",
+                "topic": "System Design",
+                "difficulty": "easy"
+            },
+            {
+                "question": "Which protocol is used for video streaming?",
+                "options": ["HTTP", "HLS (HTTP Live Streaming)", "FTP", "SMTP"],
+                "correct_answer": 1,
+                "explanation": "HLS is an adaptive streaming protocol developed by Apple.",
+                "topic": "Streaming",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What is eventual consistency in distributed systems?",
+                "options": ["Immediate sync", "Gradual convergence", "No sync", "Perfect sync"],
+                "correct_answer": 1,
+                "explanation": "Eventual consistency means replicas converge to same state over time.",
+                "topic": "Distributed Systems",
+                "difficulty": "hard"
+            },
+        ],
+        "tesla": [
+            {
+                "question": "What is embedded systems programming?",
+                "options": ["Web development", "Hardware-software integration", "Mobile apps", "Cloud computing"],
+                "correct_answer": 1,
+                "explanation": "Embedded programming integrates software with specialized hardware.",
+                "topic": "Embedded Systems",
+                "difficulty": "easy"
+            },
+            {
+                "question": "Which language is commonly used for embedded systems?",
+                "options": ["JavaScript", "C/C++", "Python", "Ruby"],
+                "correct_answer": 1,
+                "explanation": "C/C++ provides low-level control needed for embedded systems.",
+                "topic": "Embedded Systems",
+                "difficulty": "easy"
+            },
+            {
+                "question": "What is real-time operating system (RTOS)?",
+                "options": ["Web server", "Time-critical OS", "Database", "Cloud platform"],
+                "correct_answer": 1,
+                "explanation": "RTOS guarantees task execution within specific time constraints.",
+                "topic": "Operating Systems",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What algorithm is used for path planning in autonomous vehicles?",
+                "options": ["Bubble Sort", "A* Algorithm", "Linear Search", "Binary Search"],
+                "correct_answer": 1,
+                "explanation": "A* algorithm finds optimal path considering both distance and heuristics.",
+                "topic": "Algorithms",
+                "difficulty": "medium"
+            },
+            {
+                "question": "What is CAN bus in automotive?",
+                "options": ["Web protocol", "Vehicle communication network", "Storage system", "GPU technology"],
+                "correct_answer": 1,
+                "explanation": "CAN bus is a vehicle communication protocol for ECU communication.",
+                "topic": "Automotive",
+                "difficulty": "hard"
+            },
+        ],
+        "uber": [
+            {
+                "question": "What is geospatial indexing?",
+                "options": ["Time indexing", "Location-based indexing", "Text indexing", "Number indexing"],
+                "correct_answer": 1,
+                "explanation": "Geospatial indexing organizes data based on geographic locations.",
+                "topic": "Databases",
+                "difficulty": "medium"
+            },
+            {
+                "question": "Which data structure is best for finding nearest drivers?",
+                "options": ["Array", "Quadtree/R-tree", "Stack", "Queue"],
+                "correct_answer": 1,
+                "explanation": "Quadtree and R-tree efficiently handle spatial queries.",
+                "topic": "Data Structures",
+                "difficulty": "hard"
+            },
+            {
+                "question": "What is surge pricing?",
+                "options": ["Fixed pricing", "Dynamic pricing based on demand", "Discount pricing", "Free service"],
+                "correct_answer": 1,
+                "explanation": "Surge pricing adjusts rates based on supply and demand in real-time.",
+                "topic": "System Design",
+                "difficulty": "easy"
+            },
+            {
+                "question": "What algorithm finds shortest path with traffic?",
+                "options": ["BFS", "Dijkstra's with dynamic weights", "DFS", "Linear Search"],
+                "correct_answer": 1,
+                "explanation": "Modified Dijkstra's considers real-time traffic as dynamic edge weights.",
+                "topic": "Algorithms",
+                "difficulty": "hard"
+            },
+            {
+                "question": "What is WebSocket used for in ride-sharing apps?",
+                "options": ["Static pages", "Real-time bidirectional communication", "File storage", "Image processing"],
+                "correct_answer": 1,
+                "explanation": "WebSocket enables real-time location updates between driver and rider.",
+                "topic": "Networking",
+                "difficulty": "medium"
+            },
+        ],
+    }
+    
+    templates = company_mcq_templates.get(company_id, company_mcq_templates["google"])
     
     mcqs = []
     for i in range(skip, min(skip + limit, 100)):
-        template = mcq_templates[i % len(mcq_templates)]
+        template = templates[i % len(templates)]
         mcq = {
             "id": f"{company_id}_mcq_{i+1}",
             "company_id": company_id,
-            "question": f"Q{i+1}: {template['question']}",
+            "question": template['question'],
             "options": template['options'],
             "correct_answer": template['correct_answer'],
             "explanation": template['explanation'],
