@@ -754,14 +754,63 @@ async def submit_mcq_answer(
     current_user: User = Depends(get_current_user)
 ):
     """Submit MCQ answer and get result"""
-    # In production, fetch from DB and validate
-    # For now, return mock result
-    is_correct = (selected_answer == 1)  # Simplified
+    # Extract company_id and question number from mcq_id (format: company_mcq_N)
+    parts = mcq_id.split('_')
+    if len(parts) >= 3:
+        company_id = parts[0]
+        question_num = int(parts[2])
+        
+        # Get the MCQ templates to determine correct answer
+        mcq_templates = [
+            {
+                "question": "What is the time complexity of binary search?",
+                "options": ["O(n)", "O(log n)", "O(n log n)", "O(1)"],
+                "correct_answer": 1,
+                "explanation": "Binary search divides the search space in half each time, resulting in O(log n) complexity.",
+                "topic": "Algorithms",
+                "difficulty": "easy"
+            },
+            {
+                "question": "Which data structure uses LIFO principle?",
+                "options": ["Queue", "Stack", "Tree", "Graph"],
+                "correct_answer": 1,
+                "explanation": "Stack follows Last-In-First-Out (LIFO) principle.",
+                "topic": "Data Structures",
+                "difficulty": "easy"
+            },
+            {
+                "question": "What is the space complexity of recursive fibonacci?",
+                "options": ["O(1)", "O(n)", "O(log n)", "O(n^2)"],
+                "correct_answer": 1,
+                "explanation": "Recursive fibonacci uses O(n) space due to call stack depth.",
+                "topic": "Recursion",
+                "difficulty": "medium"
+            },
+            {
+                "question": "Which sorting algorithm is stable?",
+                "options": ["Quick Sort", "Heap Sort", "Merge Sort", "Selection Sort"],
+                "correct_answer": 2,
+                "explanation": "Merge Sort maintains the relative order of equal elements.",
+                "topic": "Sorting",
+                "difficulty": "medium"
+            },
+        ]
+        
+        # Get the template for this question
+        template = mcq_templates[(question_num - 1) % len(mcq_templates)]
+        is_correct = (selected_answer == template['correct_answer'])
+        
+        return {
+            "correct": is_correct,
+            "explanation": template['explanation'],
+            "score": 10 if is_correct else 0
+        }
     
+    # Fallback
     return {
-        "correct": is_correct,
-        "explanation": "This is the correct answer because of the underlying algorithm principles.",
-        "score": 10 if is_correct else 0
+        "correct": False,
+        "explanation": "Invalid MCQ ID format.",
+        "score": 0
     }
 
 @api_router.post("/coding/start")
