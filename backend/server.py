@@ -1141,6 +1141,68 @@ async def get_company_mcqs(company_id: str, skip: int = 0, limit: int = 20):
     
     return mcqs
 
+def get_company_mcq_templates(company_id: str):
+    """Get MCQ templates for a specific company"""
+    company_mcq_templates = {
+        "google": [
+            {"correct_answer": 1, "explanation": "QuickSort has an average time complexity of O(n log n) with good pivot selection."},
+            {"correct_answer": 1, "explanation": "HashMap provides O(1) lookup and Doubly Linked List allows O(1) insertion/deletion."},
+            {"correct_answer": 1, "explanation": "DFS uses O(V) space for the recursion stack in worst case."},
+            {"correct_answer": 2, "explanation": "Dijkstra's algorithm finds shortest path in weighted graphs with non-negative weights."},
+            {"correct_answer": 0, "explanation": "Dynamic array insertion has O(1) amortized time complexity."},
+        ],
+        "amazon": [
+            {"correct_answer": 1, "explanation": "Amazon S3 is an object storage service for storing and retrieving data."},
+            {"correct_answer": 1, "explanation": "Two heaps (max-heap and min-heap) efficiently maintain median in O(log n)."},
+            {"correct_answer": 0, "explanation": "HashMap provides O(1) average time complexity for get operations."},
+            {"correct_answer": 1, "explanation": "Collaborative filtering analyzes user behavior to make recommendations."},
+            {"correct_answer": 1, "explanation": "Eventual consistency means all replicas will eventually converge to the same state."},
+        ],
+        "microsoft": [
+            {"correct_answer": 1, "explanation": "Azure is Microsoft's cloud computing platform and services."},
+            {"correct_answer": 1, "explanation": "In-order traversal of BST visits nodes in ascending sorted order."},
+            {"correct_answer": 1, "explanation": "Async/await simplifies asynchronous programming in C# and .NET."},
+            {"correct_answer": 2, "explanation": "Dependency injection implements the Inversion of Control principle."},
+            {"correct_answer": 1, "explanation": "Trie insertion takes O(m) time where m is the length of the key."},
+        ],
+        "meta": [
+            {"correct_answer": 1, "explanation": "React is a JavaScript library for building user interfaces."},
+            {"correct_answer": 1, "explanation": "CAP theorem: Consistency, Availability, and Partition tolerance."},
+            {"correct_answer": 1, "explanation": "DFS with three colors (white, gray, black) efficiently detects cycles."},
+            {"correct_answer": 1, "explanation": "GraphQL is a query language for APIs developed by Meta."},
+            {"correct_answer": 1, "explanation": "Sharding is horizontal partitioning of data across multiple machines."},
+        ],
+        "apple": [
+            {"correct_answer": 1, "explanation": "Swift is Apple's primary language for iOS and macOS development."},
+            {"correct_answer": 0, "explanation": "MVC separates application into Model, View, and Controller components."},
+            {"correct_answer": 1, "explanation": "ARC automatically manages memory by tracking object references."},
+            {"correct_answer": 2, "explanation": "Trie efficiently stores and retrieves strings for autocomplete features."},
+            {"correct_answer": 1, "explanation": "AVL tree maintains O(log n) for insertion, deletion, and search."},
+        ],
+        "netflix": [
+            {"correct_answer": 1, "explanation": "Microservices are small, independent services that work together."},
+            {"correct_answer": 1, "explanation": "CDN delivers content from servers closest to users for faster access."},
+            {"correct_answer": 1, "explanation": "Caching stores frequently accessed data in faster storage for better performance."},
+            {"correct_answer": 1, "explanation": "HLS is an adaptive streaming protocol developed by Apple."},
+            {"correct_answer": 1, "explanation": "Eventual consistency means replicas converge to same state over time."},
+        ],
+        "tesla": [
+            {"correct_answer": 1, "explanation": "Embedded programming integrates software with specialized hardware."},
+            {"correct_answer": 1, "explanation": "C/C++ provides low-level control needed for embedded systems."},
+            {"correct_answer": 1, "explanation": "RTOS guarantees task execution within specific time constraints."},
+            {"correct_answer": 1, "explanation": "A* algorithm finds optimal path considering both distance and heuristics."},
+            {"correct_answer": 1, "explanation": "CAN bus is a vehicle communication protocol for ECU communication."},
+        ],
+        "uber": [
+            {"correct_answer": 1, "explanation": "Geospatial indexing organizes data based on geographic locations."},
+            {"correct_answer": 1, "explanation": "Quadtree and R-tree efficiently handle spatial queries."},
+            {"correct_answer": 1, "explanation": "Surge pricing adjusts rates based on supply and demand in real-time."},
+            {"correct_answer": 1, "explanation": "Modified Dijkstra's considers real-time traffic as dynamic edge weights."},
+            {"correct_answer": 1, "explanation": "WebSocket enables real-time location updates between driver and rider."},
+        ],
+    }
+    return company_mcq_templates.get(company_id, company_mcq_templates["google"])
+
 @api_router.post("/coding/mcq/submit")
 async def submit_mcq_answer(
     mcq_id: str,
@@ -1154,41 +1216,8 @@ async def submit_mcq_answer(
         company_id = parts[0]
         question_num = int(parts[2])
         
-        # Get the MCQ templates to determine correct answer
-        mcq_templates = [
-            {
-                "question": "What is the time complexity of binary search?",
-                "options": ["O(n)", "O(log n)", "O(n log n)", "O(1)"],
-                "correct_answer": 1,
-                "explanation": "Binary search divides the search space in half each time, resulting in O(log n) complexity.",
-                "topic": "Algorithms",
-                "difficulty": "easy"
-            },
-            {
-                "question": "Which data structure uses LIFO principle?",
-                "options": ["Queue", "Stack", "Tree", "Graph"],
-                "correct_answer": 1,
-                "explanation": "Stack follows Last-In-First-Out (LIFO) principle.",
-                "topic": "Data Structures",
-                "difficulty": "easy"
-            },
-            {
-                "question": "What is the space complexity of recursive fibonacci?",
-                "options": ["O(1)", "O(n)", "O(log n)", "O(n^2)"],
-                "correct_answer": 1,
-                "explanation": "Recursive fibonacci uses O(n) space due to call stack depth.",
-                "topic": "Recursion",
-                "difficulty": "medium"
-            },
-            {
-                "question": "Which sorting algorithm is stable?",
-                "options": ["Quick Sort", "Heap Sort", "Merge Sort", "Selection Sort"],
-                "correct_answer": 2,
-                "explanation": "Merge Sort maintains the relative order of equal elements.",
-                "topic": "Sorting",
-                "difficulty": "medium"
-            },
-        ]
+        # Get company-specific MCQ templates
+        mcq_templates = get_company_mcq_templates(company_id)
         
         # Get the template for this question
         template = mcq_templates[(question_num - 1) % len(mcq_templates)]
