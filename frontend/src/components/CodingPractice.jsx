@@ -4,7 +4,7 @@ import axios from 'axios';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { toast } from 'sonner';
-import { ArrowLeft, Code as CodeIcon, Play, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Code as CodeIcon, Play, CheckCircle, BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import Editor from '@monaco-editor/react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -12,6 +12,13 @@ const API = `${BACKEND_URL}/api`;
 
 const CodingPractice = ({ user }) => {
   const navigate = useNavigate();
+  
+  // Company and tab state
+  const [companies, setCompanies] = useState([]);
+  const [selectedCompany, setSelectedCompany] = useState(null);
+  const [activeTab, setActiveTab] = useState('problems'); // 'problems' or 'mcqs'
+  
+  // Problems state
   const [problems, setProblems] = useState([]);
   const [selectedProblem, setSelectedProblem] = useState(null);
   const [code, setCode] = useState('# Write your solution here\n');
@@ -19,18 +26,69 @@ const CodingPractice = ({ user }) => {
   const [session, setSession] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  const [problemsPage, setProblemsPage] = useState(0);
+  
+  // MCQs state
+  const [mcqs, setMcqs] = useState([]);
+  const [selectedMCQ, setSelectedMCQ] = useState(null);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [mcqResult, setMcqResult] = useState(null);
+  const [mcqsPage, setMcqsPage] = useState(0);
+  
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetchProblems();
+    fetchCompanies();
   }, []);
 
-  const fetchProblems = async () => {
+  useEffect(() => {
+    if (selectedCompany) {
+      if (activeTab === 'problems') {
+        fetchProblems();
+      } else {
+        fetchMCQs();
+      }
+    }
+  }, [selectedCompany, activeTab, problemsPage, mcqsPage]);
+
+  const fetchCompanies = async () => {
     try {
-      const response = await axios.get(`${API}/coding/problems`);
+      const response = await axios.get(`${API}/coding/companies`);
+      setCompanies(response.data);
+      if (response.data.length > 0) {
+        setSelectedCompany(response.data[0]);
+      }
+    } catch (error) {
+      toast.error('Failed to fetch companies');
+    }
+  };
+
+  const fetchProblems = async () => {
+    if (!selectedCompany) return;
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        `${API}/coding/companies/${selectedCompany.id}/problems?skip=${problemsPage * 20}&limit=20`
+      );
       setProblems(response.data);
     } catch (error) {
       toast.error('Failed to fetch problems');
     }
+    setLoading(false);
+  };
+
+  const fetchMCQs = async () => {
+    if (!selectedCompany) return;
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        `${API}/coding/companies/${selectedCompany.id}/mcqs?skip=${mcqsPage * 20}&limit=20`
+      );
+      setMcqs(response.data);
+    } catch (error) {
+      toast.error('Failed to fetch MCQs');
+    }
+    setLoading(false);
   };
 
   const startSession = async (problem) => {
